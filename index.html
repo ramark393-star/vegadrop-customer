@@ -5,114 +5,139 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VEGA-DROP - కస్టమర్ పోర్టల్</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --accent:#f97316; --text:#f8fafc; --muted:#94a3b8; --ok:#22c55e; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); }
-    header { background:#111827; padding:16px 20px; border-bottom:1px solid #334155; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
-    .brand { font-size:20px; font-weight:800; color:var(--accent); }
+    :root { --bg:#0f172a; --card:#1e293b; --txt:#f8fafc; --acc:#f97316; --ok:#22c55e; --bd:#334155; }
+    * { box-sizing:border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--txt); padding-bottom:40px; }
+    header { background:#111827; padding:16px 20px; border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .brand { font-size:20px; font-weight:800; color:var(--acc); }
     .sub { font-size:12px; color:#fdba74; }
-    main { max-width:960px; margin:20px auto; padding:0 16px 40px; display:grid; gap:16px; }
-    .card { background:var(--card); border:1px solid #334155; border-radius:14px; padding:18px; }
-    h2,h3 { margin:0 0 10px; }
-    label { display:block; font-size:13px; color:var(--muted); margin:8px 0 4px; }
-    input, select { width:100%; padding:10px 12px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; }
-    button { margin-top:10px; padding:10px 16px; border:none; border-radius:10px; background:var(--accent); color:#fff; font-weight:700; cursor:pointer; }
+    .wrap { max-width:960px; margin:20px auto; padding:0 16px; display:grid; gap:16px; }
+    .card { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:18px; }
+    h2 { margin:0 0 12px; font-size:17px; color:#fb923c; }
+    label { display:block; font-size:13px; color:#cbd5e1; margin:8px 0 4px; }
+    input, button { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--bd); background:#0f172a; color:var(--txt); font-size:14px; }
+    button { background:var(--acc); border:none; font-weight:700; cursor:pointer; margin-top:10px; }
     button.sec { background:#334155; }
+    button:disabled { opacity:0.5; cursor:not-allowed; }
     .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
     @media(max-width:640px){ .row{ grid-template-columns:1fr; } }
-    .pill { display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; background:rgba(34,197,94,0.15); color:#86efac; }
-    .warn { font-size:13px; color:#fde68a; margin-top:8px; }
-    .menu-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #334155; }
-    .menu-item:last-child { border-bottom:none; }
+    .pill { display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; background:#064e3b; color:#6ee7b7; }
+    .warn { font-size:12px; color:#fbbf24; margin-top:6px; }
+    .muted { color:#94a3b8; font-size:13px; }
   </style>
 </head>
-<body data-vega-role="customer">
+<body>
   <header>
     <div>
-      <div class="brand">VEGA-DROP · కస్టమర్ పోర్టల్</div>
-      <div class="sub">మద్దినేని టెక్నాలజీ (Maddineni Technology)</div>
+      <div class="brand">VEGA-DROP — కస్టమర్ పోర్టల్</div>
+      <div class="sub">మద్దినేని టెక్నాలజీ • వేగవంతమైన డోర్ డెలివరీ</div>
     </div>
-    <span class="pill" id="authBadge">WhatsApp లాగిన్ అవసరం</span>
+    <span class="pill" id="authBadge">లాగిన్ అవసరం</span>
   </header>
 
-  <main>
+  <main class="wrap">
     <section class="card">
-      <h2>1. WhatsApp OTP లాగిన్ (SMS / డెమో OTP లేదు)</h2>
+      <h2>1. OTP లాగిన్</h2>
       <div class="row">
         <div>
-          <label>WhatsApp మొబైల్ నంబర్ (+91)</label>
-          <input id="waPhone" type="tel" placeholder="ఉదా: 9876543210" maxlength="10" />
-          <button onclick="sendOtp()">WhatsApp లో OTP పొందండి</button>
+          <label>మొబైల్ నంబర్ (+91)</label>
+          <input id="waPhone" type="tel" placeholder="10 అంకెల మొబైల్ నంబర్" maxlength="10" />
+          <button onclick="sendOtp()">OTP పంపండి (Send OTP)</button>
         </div>
-        <div>
-          <label>WhatsApp లో వచ్చిన 6 అంకెల OTP</label>
+        <div id="otpBox" style="display:none">
+          <label>మీ నంబర్‌కు వచ్చిన 6 అంకెల OTP</label>
           <input id="waOtp" type="text" placeholder="6 అంకెల OTP" maxlength="6" />
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:#94a3b8">
+            <span>టైమర్: <strong id="otpTimer">00:59</strong></span>
+            <button id="resendOtpBtn" type="button" class="sec" style="width:auto;margin-top:0;padding:6px 12px;font-size:12px" onclick="resendOtp()" disabled>OTP మళ్లీ పంపండి (Resend OTP)</button>
+          </div>
           <button class="sec" onclick="verifyOtp()">OTP ధృవీకరించండి</button>
         </div>
       </div>
-      <div class="warn" id="authMsg">గమనిక: WhatsApp ద్వారా మాత్రమే OTP ధృవీకరణ జరుగుతుంది.</div>
+      <div class="warn" id="authMsg"></div>
     </section>
 
     <section class="card">
-      <h2>2. వాలెట్ & 50% గరిష్ఠ వినియోగ కాలిక్యులేటర్</h2>
-      <p style="font-size:13px;color:#cbd5e1;margin-top:0;">అడ్మిన్ నిర్ణయించిన నియమం ప్రకారం ఆర్డర్ మొత్తంలో గరిష్ఠంగా <b id="capDisplay">50%</b> వరకు మాత్రమే వాలెట్ బ్యాలెన్స్ ఉపయోగించబడుతుంది.</p>
+      <h2>2. కస్టమర్ వాలెట్ & 50% డిడక్షన్ పరిమితి</h2>
+      <p class="muted">ఆర్డర్ బిల్లులో గరిష్టంగా <strong id="capLabel">50%</strong> మాత్రమే వాలెట్ నుండి ఉపయోగించబడుతుంది (Admin నియంత్రిత పరిమితి).</p>
       <div class="row">
         <div>
           <label>ఆర్డర్ మొత్తం (₹)</label>
-          <input id="orderAmt" type="number" value="400" min="1" oninput="calcWallet()" />
+          <input id="orderAmt" type="number" value="500" oninput="calcDeduction()" />
         </div>
         <div>
-          <label>మీ వాలెట్ బ్యాలెన్స్ (₹)</label>
-          <input id="walletBal" type="number" value="300" min="0" oninput="calcWallet()" />
+          <label>వాలెట్ తగ్గింపు & చెల్లించవలసిన మొత్తం</label>
+          <input id="deductRes" type="text" readonly />
         </div>
       </div>
-      <div id="walletSummary" style="margin-top:12px;padding:12px;border-radius:10px;background:#0f172a;border:1px solid #334155;"></div>
     </section>
 
     <section class="card">
-      <h2>3. తక్షణ ఆర్డర్ మెనూ</h2>
-      <div class="menu-item"><div><b>చికెన్ దమ్ బిర్యానీ</b><div style="font-size:12px;color:#94a3b8;">హైదరాబాదీ స్పెషల్ · 25 నిమిషాల్లో</div></div><button onclick="selectOrder(280,'చికెన్ దమ్ బిర్యానీ')">₹280 ఎంచుకోండి</button></div>
-      <div class="menu-item"><div><b>పన్నీర్ బటర్ మసాలా + 2 నాన్</b><div style="font-size:12px;color:#94a3b8;">వెజ్ కాంబో · 20 నిమిషాల్లో</div></div><button onclick="selectOrder(240,'పన్నీర్ బటర్ మసాలా కాంబో')">₹240 ఎంచుకోండి</button></div>
-      <div class="menu-item"><div><b>తాజా కూరగాయలు & కిరాణా బాస్కెట్</b><div style="font-size:12px;color:#94a3b8;">సూపర్ ఫాస్ట్ డెలివరీ</div></div><button onclick="selectOrder(500,'కిరాణా బాస్కెట్')">₹500 ఎంచుకోండి</button></div>
-      <div id="orderStatus" class="warn"></div>
+      <h2>3. 100% బ్యాకప్ & రికవరీ స్థితి</h2>
+      <p class="muted" id="bkpMeta">బ్యాకప్ స్థితి లోడ్ అవుతోంది...</p>
+      <button onclick="VegaCore.backup.downloadBackup()">100% బ్యాకప్ JSON డౌన్‌లోడ్ చేయండి</button>
     </section>
   </main>
 
   <script src="https://ramark393-star.github.io/vega-drop/vega-core.js"></script>
   <script>
-    function refreshAuthUI() {
-      const s = VegaCore.auth.getSession();
-      const b = document.getElementById('authBadge');
-      if (s) { b.textContent = 'లాగిన్ అయింది: +91 ' + s.phone; }
+    let otpTimerInterval = null;
+    function startOtpTimer(seconds = 60) {
+      if (otpTimerInterval) clearInterval(otpTimerInterval);
+      let rem = seconds - 1;
+      const t = document.getElementById('otpTimer');
+      const b = document.getElementById('resendOtpBtn');
+      if (b) { b.disabled = true; b.style.opacity = '0.5'; b.style.cursor = 'not-allowed'; }
+      const fmt = (s) => '00:' + String(s).padStart(2, '0');
+      if (t) t.textContent = fmt(rem);
+      otpTimerInterval = setInterval(() => {
+        rem--;
+        if (rem <= 0) {
+          clearInterval(otpTimerInterval);
+          otpTimerInterval = null;
+          if (t) t.textContent = '00:00';
+          if (b) { b.disabled = false; b.style.opacity = '1'; b.style.cursor = 'pointer'; }
+        } else {
+          if (t) t.textContent = fmt(rem);
+        }
+      }, 1000);
     }
     function sendOtp() {
-      const res = VegaCore.auth.requestOTP(document.getElementById('waPhone').value);
-      document.getElementById('authMsg').textContent = res.ok ? res.message : res.error;
+      const r = VegaCore.auth.requestOTP(document.getElementById('waPhone').value);
+      document.getElementById('authMsg').textContent = r.ok ? r.message : r.error;
+      if (r.ok) {
+        document.getElementById('otpBox').style.display = 'block';
+        startOtpTimer(60);
+      }
+    }
+    function resendOtp() {
+      const b = document.getElementById('resendOtpBtn');
+      if (b && b.disabled) return;
+      sendOtp();
     }
     function verifyOtp() {
-      const res = VegaCore.auth.verifyOTP(document.getElementById('waOtp').value);
-      document.getElementById('authMsg').textContent = res.ok ? 'విజయవంతంగా WhatsApp ద్వారా లాగిన్ అయ్యారు!' : res.error;
-      refreshAuthUI();
+      const r = VegaCore.auth.verifyOTP(document.getElementById('waOtp').value);
+      if (r.ok) {
+        if (otpTimerInterval) { clearInterval(otpTimerInterval); otpTimerInterval = null; }
+        document.getElementById('authMsg').textContent = 'విజయవంతంగా లాగిన్ అయ్యారు!';
+      } else {
+        document.getElementById('authMsg').textContent = r.error;
+      }
+      refreshUI();
     }
-    function calcWallet() {
-      const amt = document.getElementById('orderAmt').value;
-      const bal = document.getElementById('walletBal').value;
-      const r = VegaCore.wallet.calculateOrderDeduction(amt, bal);
-      document.getElementById('capDisplay').textContent = r.capPercent + '%';
-      document.getElementById('walletSummary').innerHTML =
-        `అడ్మిన్ గరిష్ఠ వాలెట్ పరిమితి (${r.capPercent}%): <b>₹${r.maxAllowedByPolicy}</b><br>` +
-        `వాలెట్ నుండి కట్ అయ్యే మొత్తం: <b style="color:#22c55e;">₹${r.walletUsed}</b><br>` +
-        `మిగిలిన UPI / Cash చెల్లింపు: <b style="color:#f97316;">₹${r.payableCashOrUPI}</b>`;
+    function calcDeduction() {
+      const amt = Number(document.getElementById('orderAmt').value || 0);
+      const maxDeduct = Math.round(amt * 0.5);
+      document.getElementById('deductRes').value = `తగ్గింపు: ₹${maxDeduct} | చెల్లింపు: ₹${amt - maxDeduct}`;
     }
-    function selectOrder(price, name) {
-      document.getElementById('orderAmt').value = price;
-      calcWallet();
-      const r = VegaCore.wallet.calculateOrderDeduction(price, document.getElementById('walletBal').value);
-      document.getElementById('orderStatus').textContent = `${name} ఎంచుకోబడింది — వాలెట్: ₹${r.walletUsed}, చెల్లించాల్సింది: ₹${r.payableCashOrUPI}`;
-      if (VegaCore.backup) VegaCore.backup.createSnapshot('CUSTOMER_ORDER_SELECTED');
+    function refreshUI() {
+      const s = VegaCore.auth.getSession();
+      document.getElementById('authBadge').textContent = s ? `లాగిన్: +91 ${s.phone}` : 'లాగిన్ అవసరం';
+      const st = VegaCore.backup.getStatus();
+      document.getElementById('bkpMeta').textContent = `స్థితి: ${st.status} | స్నాప్‌షాట్లు: ${st.totalSnapshots} | చివరి బ్యాకప్: ${st.lastBackupAt || 'ఇప్పుడే'}`;
+      calcDeduction();
     }
-    refreshAuthUI();
-    calcWallet();
+    window.addEventListener('DOMContentLoaded', refreshUI);
   </script>
 </body>
 </html>
